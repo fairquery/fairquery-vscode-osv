@@ -1,0 +1,9 @@
+src/**
+test/**
+out/test/**
+**/*.map
+**/*.ts
+tsconfig.json
+PUBLISH.md
+.gitignore
+node_modules/**

@@ -1,0 +1,52 @@
+{
+  "name": "fairquery-osv-scanner",
+  "displayName": "Fairquery OSV Dependency Scanner",
+  "description": "Flags known vulnerabilities in your dependency manifests using the free public OSV.dev API. No account, no token.",
+  "version": "0.1.0",
+  "publisher": "fairquery",
+  "author": "Fairquery",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": { "type": "git", "url": "https://github.com/fairquery/fairquery-vscode-osv.git" },
+  "bugs": { "url": "https://github.com/fairquery/fairquery-vscode-osv/issues" },
+  "homepage": "https://github.com/fairquery/fairquery-vscode-osv#readme",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Linters", "Other"],
+  "keywords": ["security", "vulnerabilities", "osv", "dependencies", "sca", "npm", "pypi", "go", "cargo", "rubygems"],
+  "activationEvents": [
+    "workspaceContains:**/package.json", "workspaceContains:**/requirements*.txt", "workspaceContains:**/pyproject.toml",
+    "workspaceContains:**/go.mod", "workspaceContains:**/Cargo.toml", "workspaceContains:**/Gemfile.lock"
+  ],
+  "main": "./out/src/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "fairquery.scan", "title": "Fairquery: Scan dependencies", "icon": "$(refresh)" },
+      { "command": "fairquery.openAdvisory", "title": "Fairquery: Open advisory" }
+    ],
+    "viewsContainers": { "activitybar": [ { "id": "fairquery", "title": "Fairquery", "icon": "$(shield)" } ] },
+    "views": { "fairquery": [ { "id": "fairquery.results", "name": "Vulnerabilities" } ] },
+    "menus": { "view/title": [ { "command": "fairquery.scan", "when": "view == fairquery.results", "group": "navigation" } ] },
+    "configuration": {
+      "title": "Fairquery OSV Scanner",
+      "properties": {
+        "fairquery.scanOnOpen": { "type": "boolean", "default": true, "description": "Scan the workspace when it is opened." },
+        "fairquery.scanOnSave": { "type": "boolean", "default": true, "description": "Re-scan a manifest when it is saved." },
+        "fairquery.exclude": { "type": "string", "default": "**/{node_modules,.git,vendor,target,.venv,venv}/**", "description": "Glob of paths to exclude from scanning." },
+        "fairquery.maxFiles": { "type": "number", "default": 200, "description": "Maximum number of manifest files to scan." }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "test": "npm run compile && node --test out/test/parsers.test.js",
+    "test:live": "npm run compile && node --test out/test/osv.live.test.js",
+    "package": "vsce package",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "~1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.4.0"
+  }
+}
